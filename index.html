@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Facility Issue Tracker | IPS Project</title>
+  <style>
+    :root {
+      /* Dark Opening Theme Tokens */
+      --dark-bg: #070b14;
+      --dark-surface: rgba(30, 41, 59, 0.58);
+      --dark-surface-hover: rgba(30, 41, 59, 0.88);
+      --dark-border: rgba(255, 255, 255, 0.09);
+      --dark-text: #f8fafc;
+      --dark-muted: #94a3b8;
+
+      /* Active Workspace Theme Tokens */
+      --primary: #1e3a8a;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+
+      /* Status Tokens */
+      --reported: #dc2626;
+      --progress: #d97706;
+      --resolved: #16a34a;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* View Controller */
+    .view-screen {
+      display: none;
+      flex: 1;
+      animation: fadeSlideIn 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .view-screen.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================
+       VIEW 1: ADVANCED DARK OPENING HUB
+       ========================================= */
+    #view-home {
+      position: relative;
+      background-color: var(--dark-bg);
+      background-image:
+        radial-gradient(at 15% 15%, rgba(37, 99, 235, 0.22) 0px, transparent 50%),
+        radial-gradient(at 85% 20%, rgba(13, 148, 136, 0.16) 0px, transparent 48%),
+        radial-gradient(at 50% 90%, rgba(79, 70, 229, 0.14) 0px, transparent 55%),
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 42px 42px, 42px 42px;
+      color: var(--dark-text);
+      justify-content: center;
+      padding: 2rem 1.25rem 3rem;
+      overflow-x: hidden;
+    }
+
+    .hub-container {
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Top Status Bar */
+    .hub-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 2.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--dark-border);
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.02em;
+      color: #e2e8f0;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 12px #38bdf8;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #34d399;
+      padding: 0.32rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      animation: pulseGlow 2s infinite;
+    }
+    @keyframes pulseGlow {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+      70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    /* Split Hero Section */
+    .hub-hero-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 2rem;
+      align-items: center;
+      margin-bottom: 2.5rem;
+    }
+    @media (max-width: 860px) {
+      .hub-hero-grid { grid-template-columns: 1fr; }
+    }
+
+    .hub-eyebrow {
+      display: inline-block;
+      color: #38bdf8;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 0.65rem;
+    }
+
+    .hub-hero h1 {
+      font-size: clamp(2rem, 4.2vw, 3rem);
+      font-weight: 800;
+      margin: 0 0 0.9rem;
+      line-height: 1.14;
+      letter-spacing: -0.025em;
+      color: #ffffff;
+    }
+    .hub-hero h1 span {
+      background: linear-gradient(120deg, #60a5fa, #2dd4bf);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hub-hero p {
+      color: var(--dark-muted);
+      font-size: 1.04rem;
+      line-height: 1.6;
+      margin: 0 0 1.4rem;
+      max-width: 580px;
+    }
+
+    /* Workflow Steps Pill Row */
+    .workflow-strip {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+    }
+    .wf-step {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--dark-border);
+      padding: 0.38rem 0.75rem;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .wf-step b { color: #38bdf8; }
+    .wf-arrow { color: #475569; font-weight: 700; }
+
+    /* Live Campus Pulse Telemetry Card */
+    .telemetry-panel {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 18px;
+      padding: 1.4rem;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+    }
+    .telemetry-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      font-size: 0.82rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+    }
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.7rem;
+      margin-bottom: 1rem;
+    }
+    .tele-stat {
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid var(--dark-border);
+      border-radius: 12px;
+      padding: 0.85rem 0.75rem;
+      text-align: center;
+    }
+    .tele-stat strong {
+      display: block;
+      font-size: 1.55rem;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 0.25rem;
+    }
+    .tele-stat span {
+      font-size: 0.74rem;
+      color: var(--dark-muted);
+      font-weight: 600;
+    }
+    .telemetry-note {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 0.6rem 0.8rem;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Interactive Workspace Action Cards */
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(295px, 1fr));
+      gap: 1.35rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .action-card {
+      background: var(--dark-surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--dark-border);
+      border-radius: 18px;
+      padding: 1.85rem;
+      text-align: left;
+      color: var(--dark-text);
+      cursor: pointer;
+      transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .action-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      opacity: 0;
+      transition: opacity 0.28s ease;
+    }
+    .card-blue::before { background: linear-gradient(90deg, #3b82f6, #38bdf8); }
+    .card-teal::before { background: linear-gradient(90deg, #14b8a6, #34d399); }
+    .card-amber::before { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+
+    .action-card:hover {
+      background: var(--dark-surface-hover);
+      transform: translateY(-5px);
+      border-color: rgba(255, 255, 255, 0.22);
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.48);
+    }
+    .action-card:hover::before {
+      opacity: 1;
+    }
+
+    .action-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1.15rem;
+    }
+
+    .action-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.55rem;
+    }
+    .icon-blue { background: rgba(59, 130, 246, 0.16); border: 1px solid rgba(59, 130, 246, 0.3); }
+    .icon-teal { background: rgba(20, 184, 166, 0.16); border: 1px solid rgba(20, 184, 166, 0.3); }
+    .icon-amber { background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(245, 158, 11, 0.3); }
+
+    .action-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #cbd5e1;
+    }
+
+    .action-card h2 {
+      margin: 0 0 0.5rem;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .action-card p {
+      margin: 0 0 1.5rem;
+      color: var(--dark-muted);
+      font-size: 0.93rem;
+      line-height: 1.55;
+    }
+
+    .action-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding-top: 0.9rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .cta-blue { color: #60a5fa; }
+    .cta-teal { color: #2dd4bf; }
+    .cta-amber { color: #fbbf24; }
+
+    /* Observations Knowledge Strip */
+    .obs-section-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #64748b;
+      font-weight: 700;
+      margin-bottom: 0.85rem;
+    }
+
+    .hub-obs-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+
+    .hub-obs-item {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--dark-border);
+      border-radius: 12px;
+      padding: 1rem 1.15rem;
+      font-size: 0.85rem;
+      color: var(--dark-muted);
+      display: flex;
+      gap: 0.85rem;
+      align-items: flex-start;
+    }
+    .obs-num {
+      background: rgba(56, 189, 248, 0.14);
+      color: #38bdf8;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 0.25rem 0.55rem;
+      border-radius: 6px;
+      white-space: nowrap;
+      margin-top: 0.1rem;
+    }
+    .hub-obs-item strong {
+      color: #f1f5f9;
+      display: block;
+      margin-bottom: 0.2rem;
+      font-size: 0.92rem;
+    }
+
+    /* =========================================
+       TOP NAVBAR FOR DEDICATED DASHBOARDS
+       ========================================= */
+    .sub-header {
+      background: #0b1120;
+      color: white;
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .sub-header-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .sub-title {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .sub-title h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+    .sub-title span {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      display: block;
+    }
+
+    .btn-back {
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 0.5rem 0.95rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-back:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    /* =========================================
+       SHARED WORKSPACE & OUTPUT DASHBOARD STYLES
+       ========================================= */
+    .container {
+      max-width: 1060px;
+      width: 100%;
+      margin: 1.75rem auto;
+      padding: 0 1.25rem;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.75rem;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      margin-bottom: 1.5rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.15rem;
+    }
+    @media (max-width: 680px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.88rem;
+      margin-bottom: 0.35rem;
+      color: #1e293b;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 0.7rem 0.85rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      margin-bottom: 1.1rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+    }
+
+    .btn {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 0.75rem 1.4rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-outline {
+      background: white;
+      color: var(--text);
+      border: 1px solid #cbd5e1;
+      padding: 0.6rem 1.1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .btn-outline:hover { background: #f8fafc; }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: var(--reported);
+      border: 1px solid #fecaca;
+      padding: 0.35rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Output Dashboard Receipt & Status Panels */
+    .output-hero {
+      text-align: center;
+      padding: 1rem 0 1.5rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+    }
+    .output-check {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #dcfce7;
+      color: var(--resolved);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.65rem;
+      margin-bottom: 0.75rem;
+    }
+    .ticket-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: #0f172a;
+      color: #38bdf8;
+      padding: 0.55rem 1.15rem;
+      border-radius: 10px;
+      font-family: monospace;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin: 0.5rem 0;
+    }
+    .copy-btn {
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 0.3rem 0.6rem;
+      font-size: 0.78rem;
+      cursor: pointer;
+      font-family: sans-serif;
+    }
+    .copy-btn:hover { background: rgba(255,255,255,0.25); }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.15rem;
+      margin-bottom: 1.25rem;
+    }
+    .detail-item span {
+      display: block;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .detail-item strong {
+      font-size: 0.96rem;
+      color: var(--text);
+    }
+
+    /* Progress Stepper for Tracking Output */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin: 1.5rem 0;
+    }
+    .step {
+      padding: 0.85rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      text-align: center;
+      opacity: 0.5;
+    }
+    .step.done {
+      opacity: 1;
+      border-color: #93c5fd;
+      background: #eff6ff;
+    }
+    .step.current {
+      opacity: 1;
+      border-color: var(--accent);
+      background: #dbeafe;
+      font-weight: 700;
+    }
+
+    /* Metrics & Tables */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.85rem;
+      margin-bottom: 1.25rem;
+    }
+    @media (max-width: 680px) { .metrics { grid-template-columns: repeat(2, 1fr); } }
+    .metric-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+    }
+    .metric-box span { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .metric-box strong { display: block; font-size: 1.55rem; margin-top: 0.2rem; }
+
+    .badge {
+      padding: 0.24rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-block;
+    }
+    .status-Reported { background: #fee2e2; color: var(--reported); }
+    .status-InProgress { background: #fef3c7; color: var(--progress); }
+    .status-Resolved { background: #dcfce7; color: var(--resolved); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 0.75rem 0.65rem; border-bottom: 1px solid var(--border); }
+    th { background: #f8fafc; font-weight: 700; color: #334155; }
+    .table-wrap { overflow-x: auto; }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      padding: 1.25rem;
+      background: var(--bg);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =================================================================
+       VIEW 1: ADVANCED DARK OPENING HUB
+       ================================================================= -->
+  <section id="view-home" class="view-screen active">
+    <div class="hub-container">
+
+      <!-- Top Status Header -->
+      <div class="hub-topbar">
+        <div class="brand-mark">
+          <span class="brand-dot"></span>
+          <span>CAMPUS INFRASTRUCTURE &amp; MAINTENANCE PORTAL</span>
+        </div>
+        <div class="live-pill">
+          <span class="pulse-dot"></span>
+          <span>Real-Time Cloud Sync Active</span>
+        </div>
+      </div>
+
+      <!-- Hero Split: Overview + Live Campus Telemetry -->
+      <div class="hub-hero-grid">
+        <div class="hub-hero">
+          <div class="hub-eyebrow">Introduction to Problem Solving • Smart Campus System</div>
+          <h1>Report, Track &amp; Resolve <span>Campus Facility Issues</span> Fast.</h1>
+          <p>A unified digital bridge connecting students and faculty directly with campus maintenance teams—eliminating paper logs, delayed classroom repairs, and untracked complaints.</p>
+
+          <div class="workflow-strip">
+            <div class="wf-step"><b>01</b> Log Classroom Issue</div>
+            <span class="wf-arrow">→</span>
+            <div class="wf-step"><b>02</b> Get Instant Ticket ID</div>
+            <span class="wf-arrow">→</span>
+            <div class="wf-step"><b>03</b> Track Live Resolution</div>
+          </div>
+        </div>
+
+        <!-- Live Campus Pulse Widget -->
+        <div class="telemetry-panel">
+          <div class="telemetry-header">
+            <span>📡 Live Campus Pulse</span>
+            <span id="pulseSyncStatus" style="color:#38bdf8;">Synced</span>
+          </div>
+          <div class="telemetry-grid">
+            <div class="tele-stat">
+              <strong id="hubTotalCount" style="color:#f8fafc;">—</strong>
+              <span>Total Logged</span>
+            </div>
+            <div class="tele-stat">
+              <strong id="hubActiveCount" style="color:#fbbf24;">—</strong>
+              <span>Active Queue</span>
+            </div>
+            <div class="tele-stat">
+              <strong id="hubResolvedCount" style="color:#34d399;">—</strong>
+              <span>Resolved</span>
+            </div>
+          </div>
+          <div class="telemetry-note">
+            <span>Target Areas: Academic Blocks &amp; Labs</span>
+            <span style="color:#cbd5e1; font-weight:600;">Obs 6 • 7 • 9</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Interactive Module Cards -->
+      <div class="action-grid">
+        <div class="action-card card-blue" onclick="navigateTo('view-report')">
+          <div>
+            <div class="action-top">
+              <div class="action-icon icon-blue">📝</div>
+              <span class="action-tag">Students &amp; Faculty</span>
+            </div>
+            <h2>Raise a Complaint</h2>
+            <p>Spotted a flickering projector, Wi-Fi dead zone, or dead power socket? Submit room details in 30 seconds to generate an official tracking ticket.</p>
+          </div>
+          <div class="action-cta cta-blue">
+            <span>Launch Complaint Form</span>
+            <span>→</span>
+          </div>
+        </div>
+
+        <div class="action-card card-teal" onclick="navigateTo('view-track')">
+          <div>
+            <div class="action-top">
+              <div class="action-icon icon-teal">🔎</div>
+              <span class="action-tag">Live Lookup</span>
+            </div>
+            <h2>Track Ticket Status</h2>
+            <p>Check real-time repair stages—from initial report to technician dispatch and completion—along with maintenance resolution notes.</p>
+          </div>
+          <div class="action-cta cta-teal">
+            <span>Open Status Dashboard</span>
+            <span>→</span>
+          </div>
+        </div>
+
+        <div class="action-card card-amber" onclick="navigateTo('view-staff')">
+          <div>
+            <div class="action-top">
+              <div class="action-icon icon-amber">🛠️</div>
+              <span class="action-tag">PIN Protected</span>
+            </div>
+            <h2>Maintenance Control</h2>
+            <p>Technician command center to filter reported issues by block or urgency, update live repair status, and export CSV audit logs.</p>
+          </div>
+          <div class="action-cta cta-amber">
+            <span>Access Staff Portal</span>
+            <span>→</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Field Observations Context Strip -->
+      <div class="obs-section-title">Core Campus Problem Areas Addressed</div>
+      <div class="hub-obs-strip">
+        <div class="hub-obs-item">
+          <span class="obs-num">OBS 06</span>
+          <div>
+            <strong>Classroom Projectors</strong>
+            Flickering displays, HDMI/VGA port faults, or lamp failures interrupting lectures.
+          </div>
+        </div>
+        <div class="hub-obs-item">
+          <span class="obs-num">OBS 07</span>
+          <div>
+            <strong>Campus Wi-Fi Network</strong>
+            Dead zones, frequent disconnections, or authentication drops across academic blocks.
+          </div>
+        </div>
+        <div class="hub-obs-item">
+          <span class="obs-num">OBS 09</span>
+          <div>
+            <strong>Power Sockets &amp; Electrical</strong>
+            Non-working laptop charging outlets, loose plugs, or tripped switches in classrooms and labs.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- =================================================================
+       VIEW 2: RAISE COMPLAINT INPUT DASHBOARD
+       ================================================================= -->
+  <section id="view-report" class="view-screen">
+    <div class="sub-header">
+      <div class="sub-header-inner">
+        <div class="sub-title">
+          <span style="font-size:1.4rem;">📝</span>
+          <div>
+            <h1>Raise Facility Complaint</h1>
+            <span>Step 1 of 2 • Submit Issue Details</span>
+          </div>
+        </div>
+        <button class="btn-back" onclick="navigateTo('view-home')">← Back to Main Hub</button>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="card">
+        <h2 style="margin-top:0;">Incident Details</h2>
+        <p style="color:var(--muted); margin-top:-0.5rem; margin-bottom:1.5rem;">Fill out the classroom or facility details below to generate a live maintenance ticket.</p>
+
+        <form id="issueForm">
+          <div class="grid-2">
+            <div>
+              <label for="reporter">Student / Faculty Name *</label>
+              <input type="text" id="reporter" placeholder="Enter your full name" required />
+
+              <label for="category">Facility Category (Based on Observations) *</label>
+              <select id="category" required>
+                <option value="Classroom Projector (Obs 6)">Classroom Projector (Obs 6)</option>
+                <option value="Campus Wi-Fi Connectivity (Obs 7)">Campus Wi-Fi Connectivity (Obs 7)</option>
+                <option value="Power Socket / Electrical (Obs 9)">Power Socket / Electrical (Obs 9)</option>
+                <option value="Other Campus Facility">Other Campus Facility</option>
+              </select>
+
+              <label for="building">Campus Block / Area *</label>
+              <select id="building" required>
+                <option value="FET Academic Block A">FET Academic Block A</option>
+                <option value="FET Academic Block B">FET Academic Block B</option>
+                <option value="Computer Science Lab">Computer Science Lab</option>
+                <option value="Central Library">Central Library</option>
+                <option value="Seminar Hall / Auditorium">Seminar Hall / Auditorium</option>
+                <option value="Common Study Area">Common Study Area</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="locationDetail">Room / Specific Spot *</label>
+              <input type="text" id="locationDetail" placeholder="e.g. Room 302, Back Row Left Wall" required />
+
+              <label for="priority">Urgency / Impact Level *</label>
+              <select id="priority">
+                <option value="Low">Low (Minor inconvenience)</option>
+                <option value="Medium" selected>Medium (Affects class/study)</option>
+                <option value="High">High (Blocks lecture or safety risk)</option>
+              </select>
+
+              <label for="description">Problem Description *</label>
+              <textarea id="description" rows="3" placeholder="Describe what happened and since when..." required></textarea>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:0.5rem;">
+            <button type="submit" id="submitBtn" class="btn">Submit &amp; Generate Ticket →</button>
+            <button type="button" class="btn-outline" onclick="navigateTo('view-home')">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================================================================
+       VIEW 3: COMPLAINT SUBMISSION OUTPUT DASHBOARD
+       ================================================================= -->
+  <section id="view-report-output" class="view-screen">
+    <div class="sub-header">
+      <div class="sub-header-inner">
+        <div class="sub-title">
+          <span style="font-size:1.4rem;">✅</span>
+          <div>
+            <h1>Ticket Confirmation Dashboard</h1>
+            <span>Step 2 of 2 • Official Submission Receipt</span>
+          </div>
+        </div>
+        <button class="btn-back" onclick="navigateTo('view-home')">← Back to Main Hub</button>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="card">
+        <div class="output-hero">
+          <div class="output-check">✓</div>
+          <h2 style="margin:0 0 0.35rem;">Facility Issue Registered Successfully</h2>
+          <p style="color:var(--muted); margin:0 0 0.85rem;">Your report has been synced to the campus maintenance queue. Save your Ticket ID below:</p>
+          <div class="ticket-pill">
+            <span id="outTicketId">FAC-000000-000</span>
+            <button class="copy-btn" onclick="copyTicketId()">Copy ID</button>
+          </div>
+        </div>
+
+        <h3 style="margin-top:0;">Submitted Ticket Summary</h3>
+        <div class="detail-grid" id="outSummaryGrid"></div>
+
+        <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:1.25rem;">
+          <button class="btn" onclick="openTrackFromReceipt()">🔎 Track This Ticket Live</button>
+          <button class="btn-outline" onclick="navigateTo('view-report')">+ Raise Another Complaint</button>
+          <button class="btn-outline" onclick="navigateTo('view-home')">Return to Hub</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================================================================
+       VIEW 4: TRACK TICKET INPUT DASHBOARD
+       ================================================================= -->
+  <section id="view-track" class="view-screen">
+    <div class="sub-header">
+      <div class="sub-header-inner">
+        <div class="sub-title">
+          <span style="font-size:1.4rem;">🔎</span>
+          <div>
+            <h1>Track Facility Report</h1>
+            <span>Enter Ticket Reference Code</span>
+          </div>
+        </div>
+        <button class="btn-back" onclick="navigateTo('view-home')">← Back to Main Hub</button>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="card" style="max-width:620px; margin:0 auto;">
+        <h2 style="margin-top:0;">Locate Your Maintenance Ticket</h2>
+        <p style="color:var(--muted); margin-top:-0.4rem; margin-bottom:1.25rem;">Enter the Ticket ID generated when you submitted your complaint to view its dedicated status dashboard.</p>
+
+        <form id="trackForm" onsubmit="handleTrackSubmit(event)">
+          <label for="searchTicketInput">Ticket ID *</label>
+          <input type="text" id="searchTicketInput" placeholder="e.g. FAC-261209-482" required style="font-family:monospace; font-size:1.05rem; text-transform:uppercase;" />
+          <p id="trackErrorMsg" style="color:var(--reported); font-size:0.9rem; display:none; margin-top:-0.5rem;"></p>
+
+          <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+            <button type="submit" id="trackBtn" class="btn">View Live Status Dashboard →</button>
+            <button type="button" class="btn-outline" onclick="navigateTo('view-home')">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================================================================
+       VIEW 5: TRACK TICKET OUTPUT DASHBOARD
+       ================================================================= -->
+  <section id="view-track-output" class="view-screen">
+    <div class="sub-header">
+      <div class="sub-header-inner">
+        <div class="sub-title">
+          <span style="font-size:1.4rem;">📊</span>
+          <div>
+            <h1>Live Ticket Status Dashboard</h1>
+            <span>Real-Time Maintenance Progress</span>
+          </div>
+        </div>
+        <button class="btn-back" onclick="navigateTo('view-home')">← Back to Main Hub</button>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="card" id="trackOutputCard"></div>
+    </div>
+  </section>
+
+  <!-- =================================================================
+       VIEW 6: MAINTENANCE STAFF DASHBOARD
+       ================================================================= -->
+  <section id="view-staff" class="view-screen">
+    <div class="sub-header">
+      <div class="sub-header-inner">
+        <div class="sub-title">
+          <span style="font-size:1.4rem;">🛠️</span>
+          <div>
+            <h1>Maintenance Control Dashboard</h1>
+            <span>Campus Technician &amp; Admin Portal</span>
+          </div>
+        </div>
+        <button class="btn-back" onclick="navigateTo('view-home')">← Back to Main Hub</button>
+      </div>
+    </div>
+
+    <div class="container">
+      <div id="staffLoginCard" class="card" style="max-width:440px; margin:0 auto;">
+        <h2 style="margin-top:0;">Staff Authentication</h2>
+        <p style="color:var(--muted); font-size:0.92rem;">Enter the maintenance staff PIN to manage tickets. (Demo PIN: <b>2468</b>)</p>
+        <input type="password" id="staffPinInput" placeholder="Enter PIN (2468)" onkeydown="if(event.key==='Enter') unlockStaff()" />
+        <button class="btn" onclick="unlockStaff()">Unlock Dashboard</button>
+        <p id="pinError" style="color:var(--reported); font-size:0.88rem; display:none; margin-top:0.65rem;">Incorrect PIN. Use 2468 for this prototype.</p>
+      </div>
+
+      <div id="staffContent" style="display:none;">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1.1rem;">
+            <h2 style="margin:0;">Active Campus Issues</h2>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button class="btn-outline" onclick="renderDashboard()">🔄 Refresh</button>
+              <button class="btn-outline" onclick="exportCSV()">⬇️ Export CSV</button>
+              <button class="btn-outline" onclick="lockStaff()">🔒 Lock</button>
+            </div>
+          </div>
+
+          <div class="metrics">
+            <div class="metric-box"><span>Total Issues</span><strong id="mTotal">0</strong></div>
+            <div class="metric-box"><span>Reported</span><strong id="mReported" style="color:var(--reported);">0</strong></div>
+            <div class="metric-box"><span>In Progress</span><strong id="mProgress" style="color:var(--progress);">0</strong></div>
+            <div class="metric-box"><span>Resolved</span><strong id="mResolved" style="color:var(--resolved);">0</strong></div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:0.5rem;">
+            <div>
+              <label for="filterStatus">Filter by Status</label>
+              <select id="filterStatus" onchange="renderDashboard()">
+                <option value="All">All Statuses</option>
+                <option value="Reported">Reported</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Resolved">Resolved</option>
+              </select>
+            </div>
+            <div>
+              <label for="filterCategory">Filter by Observation Category</label>
+              <select id="filterCategory" onchange="renderDashboard()">
+                <option value="All">All Categories</option>
+                <option value="Classroom Projector (Obs 6)">Classroom Projector (Obs 6)</option>
+                <option value="Campus Wi-Fi Connectivity (Obs 7)">Campus Wi-Fi Connectivity (Obs 7)</option>
+                <option value="Power Socket / Electrical (Obs 9)">Power Socket / Electrical (Obs 9)</option>
+                <option value="Other Campus Facility">Other Campus Facility</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ticket ID</th>
+                  <th>Category</th>
+                  <th>Location</th>
+                  <th>Priority</th>
+                  <th>Status</th>
+                  <th>Reported By</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="issuesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" id="updateCard">
+          <h3 style="margin-top:0;">Update Ticket Progress</h3>
+          <div class="grid-2">
+            <div>
+              <label for="updateTicketSelect">Select Ticket ID</label>
+              <select id="updateTicketSelect" onchange="loadSelectedTicketNote()"></select>
+            </div>
+            <div>
+              <label for="updateStatusSelect">New Status</label>
+              <select id="updateStatusSelect">
+                <option value="Reported">Reported</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Resolved">Resolved</option>
+              </select>
+            </div>
+          </div>
+          <label for="updateStaffNote">Maintenance Technician Note</label>
+          <input type="text" id="updateStaffNote" placeholder="e.g. Replaced loose HDMI cable and tested display." />
+          <button class="btn" onclick="saveTicketUpdate()">Save Status Update</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Academic Prototype — Introduction to Problem Solving (IPS) | Observations 6, 7 &amp; 9
+  </footer>
+
+  <script>
+    const FIREBASE_DB_URL = 'https://campus-tracker-4b46b-default-rtdb.asia-southeast1.firebasedatabase.app';
+    let lastSubmittedTicket = null;
+    let cachedTickets = [];
+
+    // Screen Navigation Router
+    function navigateTo(viewId) {
+      document.querySelectorAll('.view-screen').forEach(v => v.classList.remove('active'));
+      const target = document.getElementById(viewId);
+      if (target) target.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (viewId === 'view-home') {
+        updateHubPulse();
+      }
+      if (viewId === 'view-track') {
+        document.getElementById('trackErrorMsg').style.display = 'none';
+      }
+      if (viewId === 'view-staff' && document.getElementById('staffContent').style.display === 'block') {
+        renderDashboard();
+      }
+    }
+
+    // Dynamic Date-Stamped Ticket ID Generator (YYMMDD-XXX)
+    function generateTicketId() {
+      const now = new Date();
+      const yy = String(now.getFullYear()).slice(-2);
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const rand = Math.floor(100 + Math.random() * 900);
+      return `FAC-${yy}${mm}${dd}-${rand}`;
+    }
+
+    // Escape HTML safely when rendering user inputs
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Firebase CRUD Helpers
+    async function getTickets() {
+      const res = await fetch(`${FIREBASE_DB_URL}/tickets.json`);
+      if (!res.ok) throw new Error('Network response failed');
+      const data = await res.json();
+      if (!data) return [];
+      return Object.values(data).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+    }
+
+    async function saveSingleTicket(ticket) {
+      const res = await fetch(`${FIREBASE_DB_URL}/tickets/${ticket.ticketId}.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(ticket)
+      });
+      if (!res.ok) throw new Error('Failed to save ticket');
+    }
+
+    async function deleteTicket(ticketId) {
+      if (!confirm('Delete ticket ' + ticketId + '?')) return;
+      try {
+        await fetch(`${FIREBASE_DB_URL}/tickets/${ticketId}.json`, { method: 'DELETE' });
+        renderDashboard();
+        updateHubPulse();
+      } catch (err) {
+        alert('Error deleting ticket. Please check your internet connection.');
+      }
+    }
+
+    // Update Live Campus Pulse Telemetry on Opening Hub
+    async function updateHubPulse() {
+      const statusLabel = document.getElementById('pulseSyncStatus');
+      try {
+        statusLabel.textContent = 'Syncing...';
+        const tickets = await getTickets();
+        const total = tickets.length;
+        const resolved = tickets.filter(t => t.status === 'Resolved').length;
+        const active = total - resolved;
+
+        document.getElementById('hubTotalCount').textContent = total;
+        document.getElementById('hubActiveCount').textContent = active;
+        document.getElementById('hubResolvedCount').textContent = resolved;
+        statusLabel.textContent = 'Live • Synced';
+      } catch (err) {
+        statusLabel.textContent = 'Offline Mode';
+      }
+    }
+
+    // 1. Handle New Issue Submission -> Routes to Output Dashboard
+    document.getElementById('issueForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.textContent = 'Generating Ticket...';
+
+      const ticketId = generateTicketId();
+      const newTicket = {
+        ticketId,
+        reporter: document.getElementById('reporter').value.trim(),
+        category: document.getElementById('category').value,
+        building: document.getElementById('building').value,
+        locationDetail: document.getElementById('locationDetail').value.trim(),
+        description: document.getElementById('description').value.trim(),
+        priority: document.getElementById('priority').value,
+        status: 'Reported',
+        staffNote: '',
+        createdAt: new Date().toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }),
+        timestamp: Date.now()
+      };
+
+      try {
+        await saveSingleTicket(newTicket);
+        lastSubmittedTicket = newTicket;
+
+        // Populate Output Dashboard
+        document.getElementById('outTicketId').textContent = newTicket.ticketId;
+        document.getElementById('outSummaryGrid').innerHTML = `
+          <div class="detail-item"><span>Reported By</span><strong>${escapeHTML(newTicket.reporter)}</strong></div>
+          <div class="detail-item"><span>Category</span><strong>${escapeHTML(newTicket.category)}</strong></div>
+          <div class="detail-item"><span>Location</span><strong>${escapeHTML(newTicket.building)} (${escapeHTML(newTicket.locationDetail)})</strong></div>
+          <div class="detail-item"><span>Urgency Level</span><strong>${escapeHTML(newTicket.priority)}</strong></div>
+          <div class="detail-item"><span>Current Status</span><strong><span class="badge status-Reported">Reported</span></strong></div>
+          <div class="detail-item"><span>Logged At</span><strong>${escapeHTML(newTicket.createdAt)}</strong></div>
+          <div class="detail-item" style="grid-column: 1 / -1;"><span>Description</span><strong>${escapeHTML(newTicket.description)}</strong></div>
+        `;
+
+        this.reset();
+        navigateTo('view-report-output');
+      } catch (err) {
+        alert('Could not submit ticket right now. Please verify your internet connection and try again.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Submit & Generate Ticket →';
+      }
+    });
+
+    function copyTicketId() {
+      const code = document.getElementById('outTicketId').textContent;
+      navigator.clipboard.writeText(code).then(() => {
+        const btn = document.querySelector('.copy-btn');
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = 'Copy ID'; }, 1800);
+      });
+    }
+
+    function openTrackFromReceipt() {
+      if (!lastSubmittedTicket) return;
+      renderTrackOutputDashboard(lastSubmittedTicket);
+      navigateTo('view-track-output');
+    }
+
+    // 2. Handle Ticket Lookup -> Routes to Track Output Dashboard
+    async function handleTrackSubmit(e) {
+      e.preventDefault();
+      const query = document.getElementById('searchTicketInput').value.trim().toUpperCase();
+      const errEl = document.getElementById('trackErrorMsg');
+      const btn = document.getElementById('trackBtn');
+
+      errEl.style.display = 'none';
+      if (!query) return;
+
+      btn.disabled = true;
+      btn.textContent = 'Searching Database...';
+
+      try {
+        const tickets = await getTickets();
+        const match = tickets.find(t => t.ticketId.toUpperCase() === query);
+
+        if (!match) {
+          errEl.innerHTML = `No ticket found matching <b>${escapeHTML(query)}</b>. Please check the ID and try again.`;
+          errEl.style.display = 'block';
+        } else {
+          renderTrackOutputDashboard(match);
+          navigateTo('view-track-output');
+        }
+      } catch (err) {
+        errEl.textContent = 'Unable to reach database. Please check your connection.';
+        errEl.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'View Live Status Dashboard →';
+      }
+    }
+
+    function renderTrackOutputDashboard(ticket) {
+      const statusClass = 'status-' + ticket.status.replace(/\s+/g, '');
+      const isResolved = ticket.status === 'Resolved';
+
+      document.getElementById('trackOutputCard').innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; border-bottom:1px solid var(--border); padding-bottom:1rem;">
+          <div>
+            <span style="font-size:0.8rem; color:var(--muted); font-weight:600; text-transform:uppercase;">Ticket Reference</span>
+            <h2 style="margin:0.15rem 0 0; font-family:monospace; font-size:1.45rem;">${escapeHTML(ticket.ticketId)}</h2>
+          </div>
+          <span class="badge ${statusClass}" style="font-size:0.9rem; padding:0.35rem 0.9rem;">${escapeHTML(ticket.status)}</span>
+        </div>
+
+        <div class="stepper">
+          <div class="step ${ticket.status === 'Reported' ? 'current' : 'done'}">1. Reported</div>
+          <div class="step ${ticket.status === 'In Progress' ? 'current' : (isResolved ? 'done' : '')}">2. In Progress</div>
+          <div class="step ${isResolved ? 'current' : ''}">3. Resolved</div>
+        </div>
+
+        <div class="detail-grid">
+          <div class="detail-item"><span>Category</span><strong>${escapeHTML(ticket.category)}</strong></div>
+          <div class="detail-item"><span>Location</span><strong>${escapeHTML(ticket.building)} — ${escapeHTML(ticket.locationDetail)}</strong></div>
+          <div class="detail-item"><span>Reported By</span><strong>${escapeHTML(ticket.reporter)}</strong></div>
+          <div class="detail-item"><span>Priority</span><strong>${escapeHTML(ticket.priority)}</strong></div>
+          <div class="detail-item"><span>Reported On</span><strong>${escapeHTML(ticket.createdAt)}</strong></div>
+          <div class="detail-item" style="grid-column: 1 / -1;"><span>Issue Description</span><strong>${escapeHTML(ticket.description)}</strong></div>
+        </div>
+
+        ${ticket.staffNote
+          ? `<div style="padding:1rem; background:#eff6ff; border-left:4px solid var(--accent); border-radius:8px; margin-bottom:1.25rem;">
+               <strong style="display:block; color:var(--primary); margin-bottom:0.25rem;">🛠️ Maintenance Technician Note</strong>
+               <span>${escapeHTML(ticket.staffNote)}</span>
+             </div>`
+          : `<div style="padding:0.9rem; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:8px; color:var(--muted); font-size:0.9rem; margin-bottom:1.25rem;">
+               No technician notes added yet. Check back soon for maintenance updates.
+             </div>`
+        }
+
+        <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+          <button class="btn" onclick="refreshTrackedTicket('${escapeHTML(ticket.ticketId)}')">🔄 Refresh Status</button>
+          <button class="btn-outline" onclick="navigateTo('view-track')">🔎 Track Another Ticket</button>
+          <button class="btn-outline" onclick="navigateTo('view-home')">Return to Hub</button>
+        </div>
+      `;
+    }
+
+    async function refreshTrackedTicket(ticketId) {
+      try {
+        const tickets = await getTickets();
+        const match = tickets.find(t => t.ticketId === ticketId);
+        if (match) renderTrackOutputDashboard(match);
+      } catch (err) {
+        alert('Could not refresh status right now.');
+      }
+    }
+
+    // 3. Maintenance Staff Dashboard Logic
+    function unlockStaff() {
+      const pin = document.getElementById('staffPinInput').value;
+      if (pin === '2468') {
+        document.getElementById('staffLoginCard').style.display = 'none';
+        document.getElementById('staffContent').style.display = 'block';
+        document.getElementById('pinError').style.display = 'none';
+        renderDashboard();
+      } else {
+        document.getElementById('pinError').style.display = 'block';
+      }
+    }
+
+    function lockStaff() {
+      document.getElementById('staffLoginCard').style.display = 'block';
+      document.getElementById('staffContent').style.display = 'none';
+      document.getElementById('staffPinInput').value = '';
+    }
+
+    async function renderDashboard() {
+      try {
+        cachedTickets = await getTickets();
+      } catch (err) {
+        alert('Error loading tickets from database.');
+        return;
+      }
+
+      document.getElementById('mTotal').textContent = cachedTickets.length;
+      document.getElementById('mReported').textContent = cachedTickets.filter(t => t.status === 'Reported').length;
+      document.getElementById('mProgress').textContent = cachedTickets.filter(t => t.status === 'In Progress').length;
+      document.getElementById('mResolved').textContent = cachedTickets.filter(t => t.status === 'Resolved').length;
+
+      const statusFilter = document.getElementById('filterStatus').value;
+      const catFilter = document.getElementById('filterCategory').value;
+
+      const filtered = cachedTickets.filter(t =>
+        (statusFilter === 'All' || t.status === statusFilter) &&
+        (catFilter === 'All' || t.category === catFilter)
+      );
+
+      const tbody = document.getElementById('issuesTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:1.5rem;">No issues match the current filter.</td></tr>`;
+      } else {
+        tbody.innerHTML = filtered.map(t => {
+          const statusClass = 'status-' + t.status.replace(/\s+/g, '');
+          return `
+            <tr>
+              <td><code>${escapeHTML(t.ticketId)}</code></td>
+              <td>${escapeHTML(t.category)}</td>
+              <td>${escapeHTML(t.building)} — ${escapeHTML(t.locationDetail)}</td>
+              <td>${escapeHTML(t.priority)}</td>
+              <td><span class="badge ${statusClass}">${escapeHTML(t.status)}</span></td>
+              <td>${escapeHTML(t.reporter)}</td>
+              <td><button class="btn-danger" onclick="deleteTicket('${escapeHTML(t.ticketId)}')">Delete</button></td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const select = document.getElementById('updateTicketSelect');
+      if (cachedTickets.length === 0) {
+        select.innerHTML = '<option value="">No tickets available</option>';
+        document.getElementById('updateStaffNote').value = '';
+      } else {
+        select.innerHTML = cachedTickets.map(t => `<option value="${escapeHTML(t.ticketId)}">${escapeHTML(t.ticketId)} (${escapeHTML(t.reporter)} — ${escapeHTML(t.category)})</option>`).join('');
+        loadSelectedTicketNote();
+      }
+    }
+
+    function loadSelectedTicketNote() {
+      const id = document.getElementById('updateTicketSelect').value;
+      const match = cachedTickets.find(t => t.ticketId === id);
+      if (match) {
+        document.getElementById('updateStatusSelect').value = match.status;
+        document.getElementById('updateStaffNote').value = match.staffNote || '';
+      }
+    }
+
+    async function saveTicketUpdate() {
+      const id = document.getElementById('updateTicketSelect').value;
+      if (!id) return;
+      const newStatus = document.getElementById('updateStatusSelect').value;
+      const newNote = document.getElementById('updateStaffNote').value.trim();
+
+      const match = cachedTickets.find(t => t.ticketId === id);
+      if (match) {
+        match.status = newStatus;
+        match.staffNote = newNote;
+        try {
+          await saveSingleTicket(match);
+          await renderDashboard();
+          alert('Ticket ' + id + ' updated to "' + newStatus + '".');
+        } catch (err) {
+          alert('Failed to update ticket. Please try again.');
+        }
+      }
+    }
+
+    async function exportCSV() {
+      const tickets = await getTickets();
+      const headers = ['TicketID', 'Reporter', 'Category', 'Building', 'Location', 'Priority', 'Status', 'StaffNote', 'CreatedAt'];
+      const rows = tickets.map(t => [
+        t.ticketId, t.reporter, t.category, t.building, t.locationDetail, t.priority, t.status, t.staffNote, t.createdAt
+      ].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
+
+      const blob = new Blob([[headers.join(','), ...rows].join('\n')], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'campus_facility_issues.csv';
+      a.click();
+    }
+
+    // Initialize live hub counters on page load
+    updateHubPulse();
+  </script>
+</body>
+</html>
