@@ -88,7 +88,7 @@
       z-index: 2;
     }
 
-    /* Top Status Bar */
+    /* Top Status Header */
     .hub-topbar {
       display: flex;
       justify-content: space-between;
@@ -1465,7 +1465,8 @@
         t.ticketId, t.reporter, t.category, t.building, t.locationDetail, t.priority, t.status, t.staffNote, t.createdAt
       ].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
 
-      const blob = new Blob([[headers.join(','), ...rows].join('\n')], { type: 'text/csv' });
+      const blob = new Blob([[headers.join(','), ...rows].join('
+')], { type: 'text/csv' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
